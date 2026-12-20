@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#155d50">
+<meta name="description" content="إدارة الراتب الشهري والمصروفات بالدينار العراقي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>راتبي | الإدارة المالية</title>
+<style>
+:root{--green:#155d50;--green2:#258a72;--bg:#f3f6f5;--card:#fff;--text:#182522;--muted:#70807b;--line:#e5ece9;--red:#c0392b;--shadow:0 5px 20px #153d3010}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:86px}
+header{padding:18px 18px 12px;display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:auto}
+h1{font-size:23px;margin:0;font-weight:850}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+main{max-width:760px;margin:auto;padding:8px 14px 24px}
+.hero{background:linear-gradient(135deg,var(--green),var(--green2));border-radius:22px;color:white;padding:20px;box-shadow:var(--shadow)}
+.hero .label{color:#d4e8e1;font-size:13px}.salary{font-size:29px;font-weight:850;margin:7px 0 17px;direction:rtl}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{background:#ffffff1b;border:1px solid #ffffff24;border-radius:14px;padding:11px}.stat small{display:block;color:#d4e8e1;font-size:11px}.stat b{display:block;margin-top:5px;font-size:15px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}.section-head h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+.card{background:var(--card);border-radius:17px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow);border:1px solid #edf1ef}
+.cat-top{display:flex;align-items:center;gap:10px}.dot{width:10px;height:38px;border-radius:8px;flex:none}.cat-name{font-size:14px;font-weight:700;flex:1}.percent{font-weight:800;font-size:13px}
+.progress{height:8px;background:#edf1ef;border-radius:9px;overflow:hidden;margin:10px 0 7px}.bar{height:100%;border-radius:9px}.cat-bottom{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}.over{color:var(--red);font-size:11px;margin-top:6px}
+button{font:inherit;border:0;cursor:pointer}.primary{background:var(--green);color:white;border-radius:13px;padding:12px 16px;font-weight:750}.secondary{background:#e8f1ee;color:var(--green);border-radius:12px;padding:10px 13px;font-weight:700}.danger{color:var(--red);background:#fff0ee;border-radius:10px;padding:8px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.nav{display:flex;max-width:760px;width:100%;justify-content:space-around}.nav button{background:transparent;color:var(--muted);padding:8px 16px;border-radius:12px;font-size:12px}.nav button.active{background:#e7f1ed;color:var(--green);font-weight:800}
+.view{display:none}.view.active{display:block}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+input,select{width:100%;padding:12px;border:1px solid #dce5e1;border-radius:12px;background:white;font:inherit;color:var(--text);margin-top:6px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}.form-actions{display:flex;gap:8px;margin-top:18px}.form-actions>*{flex:1}
+.item{display:flex;align-items:center;gap:10px}.item .details{flex:1;min-width:0}.item b{font-size:14px}.item small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.empty{text-align:center;color:var(--muted);padding:35px 10px}
+.note{background:#fff8e8;border:1px solid #f2e3bc;color:#765a20;border-radius:13px;padding:12px;font-size:12px;line-height:1.7;margin-top:12px}
+dialog{border:0;border-radius:20px;padding:20px;width:min(92vw,440px);box-shadow:0 20px 60px #0003}dialog::backdrop{background:#14231f77}dialog h3{margin:0 0 12px}
+.total-line{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;font-weight:800;display:flex;justify-content:space-between}
+@media(min-width:600px){main{padding-left:20px;padding-right:20px}.hero{padding:25px}.salary{font-size:34px}}
+</style>
+</head>
+<body>
+<header><div><h1>راتبي</h1><div class="sub">إدارتك المالية الشهرية • الدينار العراقي</div></div><button class="secondary" id="installBtn" hidden>تثبيت التطبيق</button></header>
+<main>
+<section id="dashboard" class="view active">
+ <div class="hero">
+  <div class="label">صافي الراتب الشهري</div><div class="salary" id="salaryText">1,500,000 د.ع</div>
+  <div class="stats"><div class="stat"><small>المصروف هذا الشهر</small><b id="spentText">0 د.ع</b></div><div class="stat"><small>المتبقي من الراتب</small><b id="remainingText">1,500,000 د.ع</b></div></div>
+ </div>
+ <div class="section-head"><h2>ميزانية أبواب الصرف</h2><span class="muted" id="sumPercent">100%</span></div>
+ <div id="categoryCards"></div>
+ <div class="note">المبالغ المخصصة إرشادية وقابلة للتعديل. الادخار والطوارئ مخصصان ضمن توزيع الراتب، ولا يُخصمان كمصروف إلا عند تسجيل عملية عليهما.</div>
+</section>
+<section id="expenses" class="view">
+ <div class="section-head"><h2>مصروفات هذا الشهر</h2><button class="primary" id="addExpenseBtn">+ إضافة مصروف</button></div>
+ <div class="card"><div class="row"><span class="muted">إجمالي المصروفات</span><b id="expenseTotal">0 د.ع</b></div></div>
+ <div id="expenseList"></div>
+</section>
+<section id="settings" class="view">
+ <div class="section-head"><h2>الإعدادات</h2></div>
+ <div class="card">
+  <label for="salaryInput">الراتب الشهري (دينار عراقي)</label><input id="salaryInput" type="number" min="1" step="1000">
+  <div class="form-actions"><button class="primary" id="saveSalary">حفظ الراتب</button></div>
+ </div>
+ <div class="section-head"><h2>نسب توزيع الراتب</h2><span class="muted" id="sumHint">المجموع 100%</span></div>
+ <div id="categorySettings"></div>
+ <div class="card">
+  <div class="total-line"><span>مجموع النسب</span><b id="settingsSum">100%</b></div>
+  <div class="form-actions"><button class="primary" id="savePercents">حفظ النسب</button><button class="secondary" id="resetPercents">استعادة الافتراضي</button></div>
+  <div class="muted" style="margin-top:8px">يجب أن يكون مجموع النسب 100% تماماً.</div>
+ </div>
+ <div class="note">تُحفظ بياناتك في هذا المتصفح على هذا الجهاز. مسح بيانات المتصفح قد يؤدي إلى فقدانها؛ احتفظ بنسخة من بياناتك عند الحاجة.</div>
+</section>
+</main>
+<nav class="bottom"><div class="nav">
+ <button class="active" data-view="dashboard">⌂<br>الرئيسية</button>
+ <button data-view="expenses">▤<br>المصروفات</button>
+ <button data-view="settings">⚙<br>الإعدادات</button>
+</div></nav>
+<dialog id="expenseDialog">
+ <h3>إضافة مصروف</h3>
+ <label>المبلغ بالدينار العراقي</label><input id="expAmount" type="number" min="1" step="250" placeholder="مثلاً 15000">
+ <label>باب الصرف</label><select id="expCategory"></select>
+ <label>التاريخ</label><input id="expDate" type="date">
+ <label>ملاحظة (اختياري)</label><input id="expNote" maxlength="100" placeholder="مثلاً مشتريات المنزل">
+ <div class="form-actions"><button class="secondary" id="cancelExpense">إلغاء</button><button class="primary" id="saveExpense">حفظ المصروف</button></div>
+</dialog>
+<script>
+const defaults=[
+ ['السكن والفواتير',20,'#3985C8'],['الطعام والاحتياجات المنزلية',20,'#27A58B'],
+ ['النقل والمواصلات',10,'#D99A36'],['الصحة والتعليم',10,'#8B75CB'],
+ ['الالتزامات العائلية والديون',10,'#C77D9B'],['الادخار والاستثمار',15,'#269B65'],
+ ['المصروف الشخصي والترفيه',10,'#D17D45'],['الطوارئ والمصاريف المتفرقة',5,'#7C8795']
+];
+const KEY='ratibi-pwa-v1';
+let state=JSON.parse(localStorage.getItem(KEY)||'null')||{salary:1500000,categories:defaults.map(x=>({name:x[0],percent:x[1],color:x[2]})),expenses:[]};
+const $=id=>document.getElementById(id);
+const fmt=n=>new Intl.NumberFormat('en-US').format(Math.round(n))+' د.ع';
+const monthNow=()=>new Date().toISOString().slice(0,7);
+const currentExpenses=()=>state.expenses.filter(e=>e.date.slice(0,7)===monthNow());
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function spent(cat){return currentExpenses().filter(e=>e.category===cat).reduce((s,e)=>s+Number(e.amount),0)}
+function render(){
+ $('salaryText').textContent=fmt(state.salary);let total=currentExpenses().reduce((s,e)=>s+Number(e.amount),0);
+ $('spentText').textContent=fmt(total);$('remainingText').textContent=fmt(state.salary-total);$('expenseTotal').textContent=fmt(total);
+ $('sumPercent').textContent=state.categories.reduce((s,c)=>s+Number(c.percent),0)+'%';$('salaryInput').value=state.salary;
+ $('categoryCards').innerHTML=state.categories.map(c=>{let a=state.salary*c.percent/100,s=spent(c.name),ratio=a?Math.min(s/a,1):0;
+ return `<div class="card"><div class="cat-top"><span class="dot" style="background:${c.color}"></span><span class="cat-name">${esc(c.name)}</span><span class="percent">${c.percent}%</span></div><div class="progress"><div class="bar" style="width:${ratio*100}%;background:${s>a?'#c0392b':c.color}"></div></div><div class="cat-bottom"><span>المصروف: ${fmt(s)}</span><span>المخصص: ${fmt(a)}</span></div>${s>a?'<div class="over">تم تجاوز الميزانية المخصصة</div>':''}</div>`}).join('');
+ $('categorySettings').innerHTML=state.categories.map((c,i)=>`<div class="card row"><b style="font-size:13px;flex:1">${esc(c.name)}</b><input aria-label="نسبة ${esc(c.name)}" data-percent="${i}" type="number" min="0" max="100" step="0.5" value="${c.percent}" style="width:82px;margin:0;text-align:center">%</div>`).join('');
+ $('settingsSum').textContent=state.categories.reduce((s,c)=>s+Number(c.percent),0)+'%';
+ $('expCategory').innerHTML=state.categories.map(c=>`<option>${esc(c.name)}</option>`).join('');
+ const list=currentExpenses().sort((a,b)=>b.date.localeCompare(a.date));
+ $('expenseList').innerHTML=list.length?list.map(e=>`<div class="card item"><div class="details"><b>${esc(e.category)}</b><small>${esc(e.note||'بدون ملاحظات')} • ${e.date}</small></div><b>${fmt(e.amount)}</b><button class="danger" data-delete="${e.id}">حذف</button></div>`).join(''):'<div class="empty">لا توجد مصروفات مسجلة لهذا الشهر.</div>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===b.dataset.view));}));
+$('saveSalary').onclick=()=>{let n=Number($('salaryInput').value);if(!Number.isSafeInteger(n)||n<=0)return alert('أدخل راتباً صحيحاً أكبر من صفر.');state.salary=n;save();alert('تم حفظ الراتب.')};
+$('savePercents').onclick=()=>{let inputs=[...document.querySelectorAll('[data-percent]')],vals=inputs.map(x=>Number(x.value));if(vals.some(x=>!Number.isFinite(x)||x<0||x>100))return alert('تحقق من النسب المدخلة.');let sum=vals.reduce((a,b)=>a+b,0);if(Math.abs(sum-100)>.001)return alert('مجموع النسب يجب أن يساوي 100%. المجموع الحالي: '+sum+'%');state.categories.forEach((c,i)=>c.percent=vals[i]);save();alert('تم حفظ النسب.')};
+$('resetPercents').onclick=()=>{if(confirm('استعادة النسب الافتراضية؟')){state.categories=defaults.map(x=>({name:x[0],percent:x[1],color:x[2]}));save()}};
+$('addExpenseBtn').onclick=()=>{$('expAmount').value='';$('expNote').value='';$('expDate').value=new Date().toISOString().slice(0,10);$('expenseDialog').showModal()};
+$('cancelExpense').onclick=()=>$('expenseDialog').close();
+$('saveExpense').onclick=()=>{let amount=Number($('expAmount').value);if(!Number.isSafeInteger(amount)||amount<=0)return alert('أدخل مبلغاً صحيحاً.');state.expenses.push({id:Date.now().toString(),amount,category:$('expCategory').value,date:$('expDate').value,note:$('expNote').value.trim()});$('expenseDialog').close();save();};
+$('expenseList').addEventListener('click',e=>{let id=e.target.dataset.delete;if(id&&confirm('حذف هذا المصروف؟')){state.expenses=state.expenses.filter(x=>x.id!==id);save()}});
+render();
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').hidden=false});
+$('installBtn').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').hidden=true};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
+</script>
+</body></html>
